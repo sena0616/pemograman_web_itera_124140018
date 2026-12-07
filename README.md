@@ -7,7 +7,7 @@
 
 ## Deskripsi Repository
 
-Repository ini berisi kumpulan hasil praktikum dan tugas mata kuliah Pemrograman Web. Materi yang dikerjakan mencakup JavaScript Dasar, JavaScript Next Gen (ES6+), pengembangan aplikasi berbasis React menggunakan Vite, dasar-dasar pemrograman Python, Pemrograman Berorientasi Objek (OOP) dengan Python, serta pengembangan aplikasi web menggunakan Pyramid Framework dan PostgreSQL.
+Repository ini berisi kumpulan hasil praktikum dan tugas mata kuliah Pemrograman Web. Materi yang dikerjakan mencakup JavaScript Dasar, JavaScript Next Gen (ES6+), pengembangan aplikasi berbasis React menggunakan Vite, dasar-dasar pemrograman Python, Pemrograman Berorientasi Objek (OOP) dengan Python, pengembangan aplikasi web menggunakan Pyramid Framework dan PostgreSQL, serta pengembangan REST API berlapis dengan SQLAlchemy, Alembic, dan Marshmallow.
 
 ## Daftar Pertemuan
 
@@ -19,6 +19,7 @@ Repository ini berisi kumpulan hasil praktikum dan tugas mata kuliah Pemrograman
 | 04 | Python Dasar | [Pertemuan 4](senapermatasari_124140018_pertemuan4/) |
 | 05 | Python OOP | [Pertemuan 5](senapermatasari_124140018_pertemuan5/) |
 | 06 | Pyramid dan PostgreSQL | [Pertemuan 6](senapermatasari_124140018_pertemuan6/) |
+| 07 | Basis Data: SQLAlchemy, Alembic & Pyramid | [Pertemuan 7](senapermatasari_124140018_pertemuan7/) |
 
 ---
 
@@ -466,6 +467,113 @@ Menampilkan proses Update dan Delete data mata kuliah.
 
 ---
 
+## Pertemuan 7 — Basis Data: SQLAlchemy, Alembic & Pyramid
+
+### Deskripsi
+
+Pertemuan ketujuh membahas pembangunan REST API yang terstruktur berlapis menggunakan Pyramid, SQLAlchemy ORM, Alembic, Marshmallow, dan PostgreSQL. Pemisahan tanggung jawab dilakukan pada lapisan Models, Views, Schemas, Services, dan Migration agar kode lebih rapi dan mudah dirawat.
+
+### Materi yang Dipelajari
+
+- Persiapan lingkungan Python, PostgreSQL, dan scaffold Pyramid dengan cookiecutter
+- Konfigurasi koneksi database menggunakan `.env`
+- Pemodelan data dengan SQLAlchemy ORM dan naming convention constraint
+- Migrasi database dengan Alembic dan seeding data awal
+- Validasi data masukan dan keluaran dengan Marshmallow
+- Service layer untuk logika bisnis (termasuk soft delete)
+- REST API, CORS, dan pengujian dengan curl serta pytest
+- Bonus: antarmuka React yang terhubung ke API
+
+### Hasil Praktikum
+
+| Bagian | Isi |
+|---|---|
+| `praktikum/products_api` | Hands-on Langkah 1-8: REST API manajemen produk dengan 5 endpoint CRUD |
+| `tugas/bookstore_api` | Tugas: REST API toko buku dengan 2 model berelasi (`Category` 1-N `Book`) |
+| `latihan_mandiri/products_plus` | Latihan: migrasi kolom `stock`, pencarian, filter, sort, pagination, dan restore soft delete |
+| `bonus_react` | Bonus: frontend React (Vite, React Router, Tailwind CSS v4) untuk API produk |
+
+### Hasil Tugas — BookstoreAPI
+
+Pada tugas ini dibuat REST API pengelolaan kategori dan buku. Satu kategori memiliki banyak buku, dihubungkan dengan foreign key `books.category_id` dan `relationship` SQLAlchemy dua arah.
+
+**Fitur BookstoreAPI:**
+
+- CRUD lengkap untuk kategori dan buku
+- Validasi masukan dan keluaran dengan Marshmallow
+- Service layer (`CategoryService` dan `BookService`)
+- Migrasi database dengan Alembic dan seeding data awal
+- Filter buku berdasarkan kategori (`?category_id=`)
+- Soft delete, serta penolakan penghapusan kategori yang masih memiliki buku aktif (409)
+- Pengujian otomatis dengan pytest (22 test)
+
+### Endpoint API
+
+**Categories**
+
+| Method | Endpoint | Keterangan |
+|---|---|---|
+| GET | `/api/v1/categories` | Menampilkan kategori aktif beserta jumlah buku |
+| POST | `/api/v1/categories` | Menambahkan kategori |
+| GET | `/api/v1/categories/{id}` | Menampilkan detail kategori |
+| PUT | `/api/v1/categories/{id}` | Memperbarui kategori |
+| DELETE | `/api/v1/categories/{id}` | Menghapus kategori (soft delete) |
+| GET | `/api/v1/categories/{id}/books` | Menampilkan buku pada kategori |
+
+**Books**
+
+| Method | Endpoint | Keterangan |
+|---|---|---|
+| GET | `/api/v1/books` | Menampilkan buku aktif (filter opsional `category_id`) |
+| POST | `/api/v1/books` | Menambahkan buku |
+| GET | `/api/v1/books/{id}` | Menampilkan detail buku |
+| PUT | `/api/v1/books/{id}` | Memperbarui buku, termasuk pindah kategori |
+| DELETE | `/api/v1/books/{id}` | Menghapus buku (soft delete) |
+
+### Dokumentasi Pertemuan 7
+
+#### 1. Struktur Project
+
+Menampilkan struktur folder dan file project BookstoreAPI.
+
+![Struktur Project](senapermatasari_124140018_pertemuan7/ss/tugas/01_struktur_proyek.png)
+
+#### 2. Migrasi Alembic dan Relasi Foreign Key
+
+Menampilkan riwayat migrasi Alembic dan foreign key `books.category_id` pada PostgreSQL.
+
+![Migrasi Alembic dan Relasi FK](senapermatasari_124140018_pertemuan7/ss/tugas/02_alembic_dan_relasi_fk.png)
+
+#### 3. Data Relasi Buku dan Kategori
+
+Menampilkan data buku beserta kategorinya melalui query JOIN.
+
+![Data Relasi JOIN](senapermatasari_124140018_pertemuan7/ss/tugas/03_data_relasi_join.png)
+
+#### 4. Pengujian API dengan curl
+
+Menampilkan pengujian GET, filter kategori, dan pembacaan data.
+
+![Pengujian API 1](senapermatasari_124140018_pertemuan7/ss/tugas/04_curl_api_1.png)
+
+Menampilkan pengujian POST dan validasi data.
+
+![Pengujian API 2](senapermatasari_124140018_pertemuan7/ss/tugas/04_curl_api_2.png)
+
+Menampilkan pengujian aturan penghapusan kategori (409) dan pemindahan buku antarkategori.
+
+![Pengujian API 3](senapermatasari_124140018_pertemuan7/ss/tugas/04_curl_api_3.png)
+
+#### 5. Hasil Pengujian pytest
+
+Pengujian BookstoreAPI menggunakan pytest dengan hasil 22 tests passed.
+
+![Hasil pytest](senapermatasari_124140018_pertemuan7/ss/tugas/05_pytest.png)
+
+**[Lihat Hasil Pertemuan 7](senapermatasari_124140018_pertemuan7/)**
+
+---
+
 ## Teknologi yang Digunakan
 
 | Teknologi | Kegunaan |
@@ -479,11 +587,14 @@ Menampilkan proses Update dan Delete data mata kuliah.
 | Context API | Pengelolaan state global |
 | localStorage | Penyimpanan data pada browser |
 | Vitest | Pengujian aplikasi React |
+| Tailwind CSS | Styling antarmuka pada bonus Pertemuan 7 |
 | Python | Bahasa pemrograman untuk praktikum dasar dan OOP |
 | Pyramid | Framework pengembangan aplikasi web Python |
 | SQLAlchemy | ORM untuk mengelola interaksi dengan database |
 | PostgreSQL | Sistem manajemen basis data relasional |
 | Alembic | Pengelolaan migrasi database |
+| Marshmallow | Validasi dan serialisasi data pada REST API |
+| pytest | Pengujian otomatis aplikasi Python |
 
 ---
 
@@ -628,11 +739,58 @@ Buka aplikasi melalui browser pada:
 http://localhost:6543
 ```
 
+### 9. Pertemuan 7 — SQLAlchemy, Alembic & Pyramid
+
+Pastikan Python dan PostgreSQL sudah terpasang. Contoh berikut untuk project tugas (BookstoreAPI). Project praktikum dan latihan mandiri dijalankan dengan cara yang sama pada foldernya masing-masing.
+
+Masuk ke folder project, buat dan aktifkan virtual environment:
+
+```bash
+cd senapermatasari_124140018_pertemuan7/tugas/bookstore_api
+python -m venv venv
+source venv/bin/activate          # Windows PowerShell: venv\Scripts\Activate.ps1
+```
+
+Install dependencies:
+
+```bash
+pip install -e ".[testing]"
+pip install "sqlalchemy>=2.0.31" "psycopg2-binary>=2.9.10" python-dotenv "marshmallow>=3.19.0,<4.0.0"
+```
+
+Salin `.env.example` menjadi `.env`, isi password PostgreSQL, lalu buat database `bookstore_api_db`:
+
+```bash
+cp .env.example .env              # Windows: copy .env.example .env
+psql -U postgres -h localhost -c "CREATE DATABASE bookstore_api_db;"
+```
+
+Jalankan migrasi dan seeding data awal:
+
+```bash
+alembic -c development.ini upgrade head
+python -m bookstore_api.scripts.initialize_db
+```
+
+Jalankan aplikasi Pyramid dan buka `http://localhost:6543/api/v1/books`:
+
+```bash
+pserve development.ini
+```
+
+Jalankan pengujian:
+
+```bash
+pytest -v
+```
+
+Untuk bonus React, jalankan backend `praktikum/products_api` lalu di folder `bonus_react` jalankan `npm install` dan `npm run dev` (`http://localhost:5173`). Dokumentasi lengkap ada di README pada folder Pertemuan 7.
+
 ---
 
 ## Kesimpulan
 
-Melalui rangkaian praktikum ini, dipelajari dasar pengembangan web menggunakan JavaScript hingga penerapan framework React untuk membangun aplikasi yang lebih interaktif dan terstruktur. Selain itu, dipelajari pula dasar pemrograman Python, konsep pemrograman berorientasi objek, serta pengembangan aplikasi web menggunakan Pyramid Framework yang terintegrasi dengan PostgreSQL.
+Melalui rangkaian praktikum ini, dipelajari dasar pengembangan web menggunakan JavaScript hingga penerapan framework React untuk membangun aplikasi yang lebih interaktif dan terstruktur. Selain itu, dipelajari pula dasar pemrograman Python, konsep pemrograman berorientasi objek, serta pengembangan aplikasi web menggunakan Pyramid Framework yang terintegrasi dengan PostgreSQL, hingga perancangan REST API berlapis dengan relasi antar model, validasi data, migrasi database, dan pengujian otomatis.
 
 Praktikum memberikan pengalaman dalam mengelola komponen, state, navigasi, penyimpanan data, modularitas program, perancangan class, pengelolaan database, implementasi REST API, serta pengujian aplikasi.
 
